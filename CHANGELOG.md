@@ -29,4 +29,4 @@ First release of JudgeFlow, a Python coding judge for teaching.
   a similarity flag for review.
 - Search, difficulty/topic filters, sorting and pagination.
 - Dark mode, health endpoint, admin, Docker option, CI workflow.
-- 93 tests.
+- 92 tests.

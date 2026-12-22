@@ -141,7 +141,7 @@ This migrates, seeds and serves on http://127.0.0.1:8000/. Set a real
 python manage.py test
 ```
 
-93 tests cover the runner (blocked imports, timeouts, output caps),
+92 tests cover the runner (blocked imports, timeouts, output caps),
 grading verdicts and scoring, hidden-test and solution-lock
 protection, roles, progress/leaderboard/streak rules, similarity,
 teacher CRUD, and the whole exercise bank: every commented reference

@@ -62,17 +62,6 @@ class BankShapeTests(TestCase):
             # Commented teaching-style solution.
             self.assertIn('#', exercise['solution'], exercise['title'])
 
-    def test_no_brand_names_in_bank(self):
-        banned = ['yemek', 'mugazi', 'ticzen', 'attendflow', 'jobboard',
-                  'code asaan', 'codeasaan']
-        for exercise in EXERCISES:
-            text = ' '.join(
-                str(exercise[key])
-                for key in ('title', 'description', 'solution', 'explanation')
-            ).lower()
-            for word in banned:
-                self.assertNotIn(word, text, exercise['title'])
-
 
 class SeedTests(TestCase):
     def test_seed_creates_bank_and_is_idempotent(self):

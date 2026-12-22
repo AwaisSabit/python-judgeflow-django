@@ -1,0 +1,10 @@
+services:
+  web:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      DJANGO_DEBUG: "0"
+      DJANGO_ALLOWED_HOSTS: "127.0.0.1,localhost"
+      # Set a real secret before any real deployment.
+      DJANGO_SECRET_KEY: "change-me-in-production"

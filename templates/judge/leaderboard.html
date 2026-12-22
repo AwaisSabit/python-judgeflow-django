@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Leaderboard — JudgeFlow{% endblock %}
+{% block content %}
+<h1>Leaderboard</h1>
+<p class="muted">Ranked by total points, then exercises solved. Ties go to whoever
+reached their score earliest.</p>
+<div class="card">
+<table>
+  <thead><tr><th>Rank</th><th>Student</th><th>Points</th><th>Solved</th></tr></thead>
+  <tbody>
+  {% for entry in entries %}
+    <tr>
+      <td>{{ entry.rank }}</td>
+      <td><strong>{{ entry.student.username }}</strong>{% if entry.student == user %} <span class="badge badge-solved">You</span>{% endif %}</td>
+      <td>{{ entry.points }}</td>
+      <td>{{ entry.solved }}</td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="4">No students yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

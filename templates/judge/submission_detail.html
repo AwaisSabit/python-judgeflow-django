@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Submission — JudgeFlow{% endblock %}
+{% block content %}
+<h1>{{ submission.exercise.title }}</h1>
+<p>
+  <span class="verdict verdict-{{ submission.verdict }}">{{ submission.get_verdict_display }}</span>
+  · Score {{ submission.score }} / {{ submission.exercise.points }}
+  · Tests {{ submission.tests_passed }}/{{ submission.tests_total }}
+  · {{ submission.runtime_ms }} ms
+  · by {{ submission.student.username }} on {{ submission.created_at|date:"d M Y, H:i" }}
+</p>
+{% if submission.message %}<p class="muted">{{ submission.message }}</p>{% endif %}
+
+<h2>Code</h2>
+<pre class="code">{{ submission.code }}</pre>
+
+<h2>Test results</h2>
+{% for item in results %}
+  <div class="test-result {% if item.result.passed %}pass{% else %}fail{% endif %}">
+    <strong>{% if item.result.test_case.is_sample %}Sample test{% else %}Hidden test{% endif %}</strong>
+    — {% if item.result.passed %}Passed{% else %}Failed{% endif %}
+    <span class="muted small">({{ item.result.runtime_ms }} ms)</span>
+    {% if item.show_data %}
+      <div class="grid-2">
+        <div><p class="small muted">Input</p><pre class="code">{{ item.result.test_case.stdin }}</pre></div>
+        <div><p class="small muted">Expected output</p><pre class="code">{{ item.result.test_case.expected_stdout }}</pre></div>
+        <div><p class="small muted">Your output</p><pre class="code">{{ item.result.actual_stdout }}</pre></div>
+        {% if item.result.stderr %}
+        <div><p class="small muted">Error</p><pre class="code">{{ item.result.stderr }}</pre></div>
+        {% endif %}
+      </div>
+    {% else %}
+      <p class="small muted">Hidden test data is not shown. Only the pass/fail result is visible.</p>
+    {% endif %}
+  </div>
+{% endfor %}
+{% endblock %}

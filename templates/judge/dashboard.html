@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}My progress — JudgeFlow{% endblock %}
+{% block content %}
+<h1>My progress</h1>
+<div class="stat-row">
+  <div class="stat"><div class="value">{{ points }}</div><div class="label">Total points</div></div>
+  <div class="stat"><div class="value">{{ solved_count }} / {{ published_total }}</div><div class="label">Exercises solved</div></div>
+  <div class="stat"><div class="value">{{ streak }}</div><div class="label">Day streak</div></div>
+  <div class="stat"><div class="value">{{ by_difficulty.easy }} · {{ by_difficulty.medium }} · {{ by_difficulty.hard }}</div><div class="label">Solved Easy · Medium · Hard</div></div>
+</div>
+
+<div class="grid-2" style="margin-top: 1rem;">
+  <div class="card">
+    <h2>Solved by topic</h2>
+    {% if by_topic %}
+    <table>
+      <thead><tr><th>Topic</th><th>Solved</th></tr></thead>
+      <tbody>
+      {% for row in by_topic %}
+        <tr><td>{{ row.topic }}</td><td>{{ row.total }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="muted">Nothing solved yet. <a href="{% url 'exercise_list' %}">Pick your first exercise</a>.</p>
+    {% endif %}
+  </div>
+  <div class="card">
+    <h2>Recent submissions</h2>
+    {% if recent %}
+    <table>
+      <thead><tr><th>Exercise</th><th>Verdict</th><th>Score</th><th>When</th></tr></thead>
+      <tbody>
+      {% for submission in recent %}
+        <tr>
+          <td><a href="{% url 'exercise_detail' submission.exercise.slug %}">{{ submission.exercise.title }}</a></td>
+          <td><span class="verdict verdict-{{ submission.verdict }}">{{ submission.get_verdict_display }}</span></td>
+          <td>{{ submission.score }}</td>
+          <td class="small muted">{{ submission.created_at|date:"d M, H:i" }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="muted">No submissions yet.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

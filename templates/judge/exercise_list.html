@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Exercises — JudgeFlow{% endblock %}
+{% block content %}
+<h1>Exercises</h1>
+<p class="muted">{{ total_count }} exercise{{ total_count|pluralize }} in the bank.
+Pick one, write Python, submit, and get graded instantly against sample and hidden tests.</p>
+
+<form method="get" class="filters">
+  <label>Search
+    <input type="text" name="q" value="{{ query }}" placeholder="Title, topic or tag">
+  </label>
+  <label>Difficulty
+    <select name="difficulty">
+      <option value="">All</option>
+      <option value="easy" {% if difficulty == 'easy' %}selected{% endif %}>Easy</option>
+      <option value="medium" {% if difficulty == 'medium' %}selected{% endif %}>Medium</option>
+      <option value="hard" {% if difficulty == 'hard' %}selected{% endif %}>Hard</option>
+    </select>
+  </label>
+  <label>Topic
+    <select name="topic">
+      <option value="">All topics</option>
+      {% for item in topics %}
+        <option value="{{ item }}" {% if topic == item %}selected{% endif %}>{{ item }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Sort
+    <select name="sort">
+      <option value="title" {% if sort == 'title' %}selected{% endif %}>Difficulty, then title</option>
+      <option value="points" {% if sort == 'points' %}selected{% endif %}>Most points</option>
+      <option value="acceptance" {% if sort == 'acceptance' %}selected{% endif %}>Most accepted</option>
+      <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest</option>
+    </select>
+  </label>
+  <button type="submit" class="btn btn-primary">Filter</button>
+  <a class="btn" href="{% url 'exercise_list' %}">Clear</a>
+</form>
+
+<div class="card">
+<table>
+  <thead>
+    <tr><th>Exercise</th><th>Difficulty</th><th>Topic</th><th>Points</th><th>Acceptance</th><th>Status</th></tr>
+  </thead>
+  <tbody>
+  {% for exercise in page %}
+    <tr>
+      <td>
+        <a href="{% url 'exercise_detail' exercise.slug %}"><strong>{{ exercise.title }}</strong></a>
+        {% if not exercise.is_published %}<span class="badge badge-draft">Draft</span>{% endif %}
+        {% if exercise.tag_list %}<div class="small muted">{{ exercise.tag_list|join:", " }}</div>{% endif %}
+      </td>
+      <td><span class="badge badge-{{ exercise.difficulty }}">{{ exercise.get_difficulty_display }}</span></td>
+      <td>{{ exercise.topic }}</td>
+      <td>{{ exercise.points }}{% if exercise.best_score is not None %} <span class="muted small">(best {{ exercise.best_score }})</span>{% endif %}</td>
+      <td>{% if exercise.acceptance_rate is not None %}{{ exercise.acceptance_rate }}% of {{ exercise.attempt_count }}{% else %}—{% endif %}</td>
+      <td>
+        {% if exercise.is_solved %}<span class="badge badge-solved">Solved</span>
+        {% elif exercise.is_attempted %}<span class="badge badge-attempted">Attempted</span>
+        {% else %}<span class="muted small">Not tried</span>{% endif %}
+      </td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="6">No exercises match. Try clearing the filters.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<div class="pagination">
+  {% if page.has_previous %}
+    <a class="btn" href="?page={{ page.previous_page_number }}&q={{ query }}&difficulty={{ difficulty }}&topic={{ topic }}&sort={{ sort }}">Previous</a>
+  {% endif %}
+  <span class="muted">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+  {% if page.has_next %}
+    <a class="btn" href="?page={{ page.next_page_number }}&q={{ query }}&difficulty={{ difficulty }}&topic={{ topic }}&sort={{ sort }}">Next</a>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Register — JudgeFlow{% endblock %}
+{% block content %}
+<h1>Create your student account</h1>
+<div class="card form-grid" style="max-width: 460px;">
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="btn btn-primary">Register</button>
+  </form>
+  <p class="small muted">Already registered? <a href="{% url 'login' %}">Log in</a>.
+  Teacher accounts are created by the teacher running this JudgeFlow.</p>
+</div>
+{% endblock %}

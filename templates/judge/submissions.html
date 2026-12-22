@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}My submissions — JudgeFlow{% endblock %}
+{% block content %}
+<h1>My submissions</h1>
+<div class="card">
+<table>
+  <thead><tr><th>Exercise</th><th>Verdict</th><th>Tests</th><th>Score</th><th>When</th><th></th></tr></thead>
+  <tbody>
+  {% for submission in page %}
+    <tr>
+      <td><a href="{% url 'exercise_detail' submission.exercise.slug %}">{{ submission.exercise.title }}</a></td>
+      <td><span class="verdict verdict-{{ submission.verdict }}">{{ submission.get_verdict_display }}</span></td>
+      <td>{{ submission.tests_passed }}/{{ submission.tests_total }}</td>
+      <td>{{ submission.score }}</td>
+      <td class="small muted">{{ submission.created_at|date:"d M Y, H:i" }}</td>
+      <td><a href="{% url 'submission_detail' submission.pk %}">View</a></td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="6">No submissions yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<div class="pagination">
+  {% if page.has_previous %}<a class="btn" href="?page={{ page.previous_page_number }}">Previous</a>{% endif %}
+  <span class="muted">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+  {% if page.has_next %}<a class="btn" href="?page={{ page.next_page_number }}">Next</a>{% endif %}
+</div>
+{% endblock %}

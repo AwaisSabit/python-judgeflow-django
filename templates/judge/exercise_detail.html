@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ exercise.title }} — JudgeFlow{% endblock %}
+{% block content %}
+<h1>{{ exercise.title }}
+  <span class="badge badge-{{ exercise.difficulty }}">{{ exercise.get_difficulty_display }}</span>
+  {% if not exercise.is_published %}<span class="badge badge-draft">Draft</span>{% endif %}
+</h1>
+<p class="muted">
+  {{ exercise.topic }} · {{ exercise.points }} points ·
+  {{ exercise.time_limit_seconds }}s per test ·
+  {{ stats.attempts }} attempts · {{ stats.acceptance_rate }}% accepted
+  {% if exercise.tag_list %}· {{ exercise.tag_list|join:", " }}{% endif %}
+</p>
+
+<div class="card">
+  {{ exercise.description|linebreaks }}
+  {% if exercise.input_format %}
+    <h3>Input format</h3>
+    {{ exercise.input_format|linebreaks }}
+  {% endif %}
+  {% if exercise.output_format %}
+    <h3>Output format</h3>
+    {{ exercise.output_format|linebreaks }}
+  {% endif %}
+</div>
+
+<h2>Sample tests</h2>
+{% for test in sample_tests %}
+  <div class="grid-2">
+    <div class="card"><p class="small muted">Sample input {{ forloop.counter }}</p><pre class="code">{{ test.stdin }}</pre></div>
+    <div class="card"><p class="small muted">Sample output {{ forloop.counter }}</p><pre class="code">{{ test.expected_stdout }}</pre></div>
+  </div>
+{% empty %}
+  <p class="muted">No sample tests for this exercise.</p>
+{% endfor %}
+<p class="muted small">Plus {{ hidden_count }} hidden test{{ hidden_count|pluralize }} used for grading.
+Hidden test data is never shown — only pass or fail. Output comparison ignores
+trailing spaces on each line and trailing blank lines.</p>
+
+{% if hints %}
+<h2>Hints</h2>
+{% if exercise.hint_cost %}<p class="muted small">Each revealed hint costs {{ exercise.hint_cost }} points from your best score on this exercise.</p>{% endif %}
+{% for hint in hints %}
+  <div class="hint-box" id="hint-{{ hint.index }}">
+    {% if hint.text %}
+      <strong>Hint {{ forloop.counter }}:</strong> {{ hint.text }}
+    {% else %}
+      <button type="button" class="btn hint-btn" data-index="{{ hint.index }}">Reveal hint {{ forloop.counter }}</button>
+    {% endif %}
+  </div>
+{% endfor %}
+{% endif %}
+
+<h2>Your solution</h2>
+<div class="editor-wrap">
+  <div class="line-numbers" id="line-numbers">1</div>
+  <textarea id="code-editor" spellcheck="false" aria-label="Python code editor">{{ initial_code }}</textarea>
+</div>
+<div class="editor-actions">
+  <button type="button" class="btn" id="run-btn">Run with custom input</button>
+  <button type="button" class="btn btn-success" id="submit-btn">Submit for grading</button>
+  <span class="muted small">Ctrl+Enter submits. Tab inserts spaces.</span>
+</div>
+
+<label class="small muted" for="custom-input">Custom input (for Run only, not graded)</label>
+<textarea id="custom-input" class="code" rows="3" style="width:100%;"></textarea>
+
+<div id="result-box" aria-live="polite"></div>
+
+{% if solution_available %}
+<h2>Commented solution</h2>
+<div class="card" id="solution-card">
+  {% if solution_unlocked %}
+    <p class="muted">You have submitted on this exercise, so the teacher's commented
+    solution is unlocked. Reading it costs no points{% if solution_viewed %} — and your
+    teacher can see that you viewed it{% endif %}.</p>
+    <button type="button" class="btn btn-primary" id="solution-btn">View solution with comments</button>
+  {% else %}
+    <p class="muted">Locked. Submit your own attempt first — after your first
+    submission, the teacher's solution with step-by-step comments unlocks here.
+    There is no points penalty for reading it.</p>
+    <button type="button" class="btn" disabled>View solution with comments (locked)</button>
+  {% endif %}
+  <div id="solution-box"></div>
+</div>
+{% endif %}
+
+{% if my_submissions %}
+<h2>My recent submissions on this exercise</h2>
+<div class="card">
+<table>
+  <thead><tr><th>Verdict</th><th>Tests</th><th>Score</th><th>When</th><th></th></tr></thead>
+  <tbody>
+  {% for submission in my_submissions %}
+    <tr>
+      <td><span class="verdict verdict-{{ submission.verdict }}">{{ submission.get_verdict_display }}</span></td>
+      <td>{{ submission.tests_passed }}/{{ submission.tests_total }}</td>
+      <td>{{ submission.score }}</td>
+      <td class="small muted">{{ submission.created_at|date:"d M, H:i" }}</td>
+      <td><a href="{% url 'submission_detail' submission.pk %}">View</a></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+
+{% if stats.first_solvers %}
+<p class="muted small">First solvers:
+{% for submission in stats.first_solvers %}{{ submission.student.username }}{% if not forloop.last %}, {% endif %}{% endfor %}
+</p>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+  window.JUDGEFLOW = {
+    runUrl: "{% url 'exercise_run' exercise.slug %}",
+    submitUrl: "{% url 'exercise_submit' exercise.slug %}",
+    solutionUrl: "{% url 'view_solution' exercise.slug %}",
+    hintUrlTemplate: "{% url 'reveal_hint' exercise.slug 0 %}",
+    csrfToken: "{{ csrf_token }}"
+  };
+</script>
+<script src="{% static 'js/editor.js' %}"></script>
+{% endblock %}

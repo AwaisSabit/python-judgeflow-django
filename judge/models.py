@@ -45,7 +45,10 @@ class Exercise(models.Model):
         HARD = 'hard', 'Hard'
 
     title = models.CharField(max_length=200)
-    slug = models.SlugField(max_length=220, unique=True)
+    slug = models.SlugField(
+        max_length=220, unique=True, blank=True,
+        help_text='Leave empty to generate it from the title.',
+    )
     description = models.TextField(
         help_text='Problem statement. Plain text; blank lines make paragraphs.'
     )

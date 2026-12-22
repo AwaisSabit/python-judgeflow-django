@@ -152,4 +152,5 @@ def exercise_stats(exercise):
         'first_solvers': first_solvers,
         'verdict_counts': dict(verdict_counts),
         'unique_students': submissions.values('student').distinct().count(),
+        'solution_viewers': exercise.solution_views.count(),
     }

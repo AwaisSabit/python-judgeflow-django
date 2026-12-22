@@ -20,7 +20,15 @@ from django.views.decorators.http import require_POST
 from . import progress
 from .forms import ExerciseForm, RegisterForm, TestCaseForm
 from .grading import grade_submission
-from .models import Exercise, HintReveal, Profile, Submission, TestCase, is_teacher
+from .models import (
+    Exercise,
+    HintReveal,
+    Profile,
+    SolutionView,
+    Submission,
+    TestCase,
+    is_teacher,
+)
 from .runner import run_code
 from .similarity import flagged_pairs
 
@@ -161,6 +169,17 @@ def exercise_detail(request, slug):
             'my_submissions': Submission.objects.filter(
                 exercise=exercise, student=request.user
             )[:10],
+            # The commented solution unlocks after the first submission.
+            # Only the unlock flag is sent; the code itself is fetched
+            # from the solution endpoint, which re-checks the rule.
+            'solution_available': bool(exercise.solution_code),
+            'solution_unlocked': is_teacher(request.user)
+            or Submission.objects.filter(
+                exercise=exercise, student=request.user
+            ).exists(),
+            'solution_viewed': SolutionView.objects.filter(
+                exercise=exercise, student=request.user
+            ).exists(),
         },
     )
 
@@ -263,6 +282,38 @@ def reveal_hint(request, slug, index):
         exercise=exercise, student=request.user, hint_index=index
     )
     return JsonResponse({'index': index, 'text': hints[index]})
+
+
+@login_required
+def view_solution(request, slug):
+    """Return the commented solution, locked until first submission."""
+    exercise = _get_exercise(request, slug)
+    if not exercise.solution_code:
+        raise Http404('No solution for this exercise.')
+    if not is_teacher(request.user):
+        has_submitted = Submission.objects.filter(
+            exercise=exercise, student=request.user
+        ).exists()
+        if not has_submitted:
+            return JsonResponse(
+                {
+                    'error': 'Submit your own attempt first. '
+                    'The commented solution unlocks after your first submission.'
+                },
+                status=403,
+            )
+        view_record, created = SolutionView.objects.get_or_create(
+            exercise=exercise, student=request.user
+        )
+        if not created:
+            view_record.view_count += 1
+            view_record.save(update_fields=['view_count'])
+    return JsonResponse(
+        {
+            'solution_code': exercise.solution_code,
+            'explanation': exercise.solution_explanation,
+        }
+    )
 
 
 @login_required
@@ -372,11 +423,13 @@ def teacher_dashboard(request):
         )
     rows.sort(key=lambda row: -row['points'])
     exercises = Exercise.objects.annotate(
-        attempt_count=Count('submissions'),
+        attempt_count=Count('submissions', distinct=True),
         accepted_count=Count(
             'submissions',
             filter=Q(submissions__verdict=Submission.Verdict.ACCEPTED),
+            distinct=True,
         ),
+        solution_viewers=Count('solution_views', distinct=True),
     ).order_by('difficulty', 'title')
     return render(
         request,

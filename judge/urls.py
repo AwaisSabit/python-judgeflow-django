@@ -22,6 +22,7 @@ urlpatterns = [
     path('exercises/<slug:slug>/', views.exercise_detail, name='exercise_detail'),
     path('exercises/<slug:slug>/run/', views.run_custom, name='exercise_run'),
     path('exercises/<slug:slug>/submit/', views.submit, name='exercise_submit'),
+    path('exercises/<slug:slug>/solution/', views.view_solution, name='view_solution'),
     path(
         'exercises/<slug:slug>/hints/<int:index>/',
         views.reveal_hint,

@@ -31,6 +31,8 @@ class ExerciseForm(forms.ModelForm):
             'tags',
             'points',
             'starter_code',
+            'solution_code',
+            'solution_explanation',
             'hints',
             'hint_cost',
             'time_limit_seconds',
@@ -41,6 +43,8 @@ class ExerciseForm(forms.ModelForm):
             'input_format': forms.Textarea(attrs={'rows': 2}),
             'output_format': forms.Textarea(attrs={'rows': 2}),
             'starter_code': forms.Textarea(attrs={'rows': 6, 'class': 'code-input'}),
+            'solution_code': forms.Textarea(attrs={'rows': 12, 'class': 'code-input'}),
+            'solution_explanation': forms.Textarea(attrs={'rows': 3}),
             'hints': forms.Textarea(attrs={'rows': 3}),
         }
 

@@ -60,6 +60,16 @@ class Exercise(models.Model):
     )
     points = models.PositiveIntegerField(default=100)
     starter_code = models.TextField(blank=True)
+    solution_code = models.TextField(
+        blank=True,
+        help_text='Commented reference solution in teaching style. Students '
+        'can view it only after their first submission on this exercise. '
+        'Leave empty to hide the solution button.',
+    )
+    solution_explanation = models.TextField(
+        blank=True,
+        help_text='Short explanation of the approach, shown with the solution.',
+    )
     hints = models.TextField(
         blank=True,
         help_text='One hint per line. Students reveal them one by one.',
@@ -192,6 +202,30 @@ class SubmissionTestResult(models.Model):
     def __str__(self):
         state = 'passed' if self.passed else 'failed'
         return f'{self.test_case} {state}'
+
+
+class SolutionView(models.Model):
+    """Records that a student opened the commented solution.
+
+    The solution unlocks after the student's first submission on the
+    exercise. There is no points penalty; this record exists so the
+    teacher can see who looked at the solution.
+    """
+
+    exercise = models.ForeignKey(
+        Exercise, on_delete=models.CASCADE, related_name='solution_views'
+    )
+    student = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='solution_views'
+    )
+    first_viewed_at = models.DateTimeField(auto_now_add=True)
+    view_count = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        unique_together = [('exercise', 'student')]
+
+    def __str__(self):
+        return f'{self.student.username} viewed solution of {self.exercise.title}'
 
 
 class HintReveal(models.Model):

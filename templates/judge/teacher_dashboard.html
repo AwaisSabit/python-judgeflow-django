@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Teacher — JudgeFlow{% endblock %}
+{% block content %}
+<h1>Teacher dashboard</h1>
+<p><a class="btn btn-primary" href="{% url 'teacher_exercise_create' %}">New exercise</a></p>
+
+<h2>Class overview</h2>
+<div class="card">
+<table>
+  <thead><tr><th>Student</th><th>Points</th><th>Solved</th><th>Attempts</th><th>Streak</th></tr></thead>
+  <tbody>
+  {% for row in rows %}
+    <tr>
+      <td><strong>{{ row.student.username }}</strong></td>
+      <td>{{ row.points }}</td>
+      <td>{{ row.solved }}</td>
+      <td>{{ row.attempts }}</td>
+      <td>{{ row.streak }} day{{ row.streak|pluralize }}</td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="5">No students yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<h2>Exercises</h2>
+<div class="card">
+<table>
+  <thead><tr><th>Exercise</th><th>Difficulty</th><th>Topic</th><th>Attempts</th><th>Accepted</th><th>Solution viewed by</th><th></th></tr></thead>
+  <tbody>
+  {% for exercise in exercises %}
+    <tr>
+      <td><a href="{% url 'exercise_detail' exercise.slug %}"><strong>{{ exercise.title }}</strong></a>
+        {% if not exercise.is_published %}<span class="badge badge-draft">Draft</span>{% endif %}</td>
+      <td><span class="badge badge-{{ exercise.difficulty }}">{{ exercise.get_difficulty_display }}</span></td>
+      <td>{{ exercise.topic }}</td>
+      <td>{{ exercise.attempt_count }}</td>
+      <td>{{ exercise.accepted_count }}</td>
+      <td>{{ exercise.solution_viewers }} student{{ exercise.solution_viewers|pluralize }}</td>
+      <td class="small">
+        <a href="{% url 'teacher_exercise_edit' exercise.slug %}">Edit</a> ·
+        <a href="{% url 'teacher_exercise_submissions' exercise.slug %}">Submissions</a> ·
+        <a href="{% url 'teacher_exercise_similarity' exercise.slug %}">Similarity</a>
+      </td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="7">No exercises yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

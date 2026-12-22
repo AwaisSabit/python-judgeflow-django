@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}{% if creating %}New exercise{% else %}Edit exercise{% endif %} — JudgeFlow{% endblock %}
+{% block content %}
+<h1>{% if creating %}New exercise{% else %}Edit: {{ exercise.title }}{% endif %}</h1>
+
+<div class="card form-grid">
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="btn btn-primary">{% if creating %}Create exercise{% else %}Save exercise{% endif %}</button>
+  </form>
+  <p class="small muted">The commented solution is optional. When written, students can
+  view it only after their first submission on this exercise, with no points penalty.
+  Leave it empty to hide the solution button.</p>
+</div>
+
+{% if exercise %}
+<h2>Test cases</h2>
+<p class="muted small">Sample tests are visible to students. Hidden tests are never
+shown to students — only pass or fail. Analytics: {{ stats.attempts }} attempts,
+{{ stats.acceptance_rate }}% accepted, {{ stats.unique_students }} students tried,
+solution viewed by {{ stats.solution_viewers }} student{{ stats.solution_viewers|pluralize }}.</p>
+<div class="card">
+<table>
+  <thead><tr><th>Kind</th><th>Input</th><th>Expected output</th><th></th></tr></thead>
+  <tbody>
+  {% for test in test_cases %}
+    <tr>
+      <td>{% if test.is_sample %}<span class="badge badge-solved">Sample</span>{% else %}<span class="badge">Hidden</span>{% endif %}</td>
+      <td><pre class="code">{{ test.stdin }}</pre></td>
+      <td><pre class="code">{{ test.expected_stdout }}</pre></td>
+      <td>
+        <form method="post" action="{% url 'teacher_test_delete' exercise.slug test.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-danger">Delete</button>
+        </form>
+      </td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="4">No test cases yet. Add at least one sample and a few hidden tests.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<div class="card form-grid">
+  <h3>Add a test case</h3>
+  <form method="post" action="{% url 'teacher_test_add' exercise.slug %}">
+    {% csrf_token %}
+    {{ test_form.as_p }}
+    <button type="submit" class="btn btn-primary">Add test case</button>
+  </form>
+</div>
+
+<div class="card">
+  <h3>Delete this exercise</h3>
+  <p class="muted small">This also deletes its test cases and all student submissions.</p>
+  <form method="post" action="{% url 'teacher_exercise_delete' exercise.slug %}"
+        onsubmit="return confirm('Delete this exercise and all its submissions?');">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">Delete exercise</button>
+  </form>
+</div>
+{% endif %}
+{% endblock %}

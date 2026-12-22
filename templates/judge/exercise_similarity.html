@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Similarity — {{ exercise.title }}{% endblock %}
+{% block content %}
+<h1>Similarity check: {{ exercise.title }}</h1>
+<div class="card">
+  <p><strong>Please read:</strong> this is a rough token-based signal, not proof of
+  cheating. Short exercises and students taught the same method naturally produce
+  very similar correct code. Use flagged pairs only as a prompt to look closer and
+  talk to the students.</p>
+</div>
+<div class="card">
+<table>
+  <thead><tr><th>Student A</th><th>Student B</th><th>Similarity</th><th></th></tr></thead>
+  <tbody>
+  {% for first, second, score in pairs %}
+    <tr>
+      <td><strong>{{ first.student.username }}</strong></td>
+      <td><strong>{{ second.student.username }}</strong></td>
+      <td>{{ score }}</td>
+      <td class="small">
+        <a href="{% url 'submission_detail' first.pk %}">Code A</a> ·
+        <a href="{% url 'submission_detail' second.pk %}">Code B</a>
+      </td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="4">No accepted submission pairs above the similarity threshold.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

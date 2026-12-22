@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Submissions — {{ exercise.title }}{% endblock %}
+{% block content %}
+<h1>Submissions: {{ exercise.title }}</h1>
+<p class="muted">{{ stats.attempts }} attempts · {{ stats.acceptance_rate }}% accepted ·
+{{ stats.unique_students }} students · solution viewed by {{ stats.solution_viewers }}
+student{{ stats.solution_viewers|pluralize }}</p>
+{% if stats.verdict_counts %}
+<p class="small muted">Verdicts:
+{% for verdict, total in stats.verdict_counts.items %}{{ verdict }}: {{ total }}{% if not forloop.last %} · {% endif %}{% endfor %}
+</p>
+{% endif %}
+<div class="card">
+<table>
+  <thead><tr><th>Student</th><th>Verdict</th><th>Tests</th><th>Score</th><th>When</th><th></th></tr></thead>
+  <tbody>
+  {% for submission in page %}
+    <tr>
+      <td><strong>{{ submission.student.username }}</strong></td>
+      <td><span class="verdict verdict-{{ submission.verdict }}">{{ submission.get_verdict_display }}</span></td>
+      <td>{{ submission.tests_passed }}/{{ submission.tests_total }}</td>
+      <td>{{ submission.score }}</td>
+      <td class="small muted">{{ submission.created_at|date:"d M Y, H:i" }}</td>
+      <td><a href="{% url 'submission_detail' submission.pk %}">View code</a></td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="6">No submissions yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<div class="pagination">
+  {% if page.has_previous %}<a class="btn" href="?page={{ page.previous_page_number }}">Previous</a>{% endif %}
+  <span class="muted">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+  {% if page.has_next %}<a class="btn" href="?page={{ page.next_page_number }}">Next</a>{% endif %}
+</div>
+{% endblock %}
